@@ -1,0 +1,35 @@
+name: Publish SalesFlo v4.3.2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v432.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download installer parts
+        run: |
+          curl -fL "https://muse.ai/files/1509471738916640/1201421279241453/yqu75qcuku4poitfsvf94hyn/part-00" -o part-00
+          curl -fL "https://muse.ai/files/1509471738916640/992530410245844/yd57qroaab20pzykx0eynpe5/part-01" -o part-01
+          curl -fL "https://muse.ai/files/1509471738916640/1601356223053981/5dvlycve8crw8c7bfg062d4t/part-02" -o part-02
+          curl -fL "https://muse.ai/files/1509471738916640/1211925608484930/gmbs78b5dhz0bu9nxgzer70y/part-03" -o part-03
+          curl -fL "https://muse.ai/files/1509471738916640/4648731192048109/dw1wwwljx75sk4a69kvwhuh0/part-04" -o part-04
+          curl -fL "https://muse.ai/files/1509471738916640/2409500469874386/qypo1rolvn0s2obs2rjabwpk/part-05" -o part-05
+          curl -fL "https://muse.ai/files/1509471738916640/2593172167828094/p3idlk51exgi4cm807hzcx9a/part-06" -o part-06
+          curl -fL "https://muse.ai/files/1509471738916640/1721433292655951/pqrpfeha05htz1al55sqnwgu/latest.yml" -o latest.yml
+          cat part-00 part-01 part-02 part-03 part-04 part-05 part-06 > SalesFlo-Setup-4.3.2.exe
+          echo "96be16ea1d6bbd17e48247f1d2e608e82225245f171414a5f2583871415c158f  SalesFlo-Setup-4.3.2.exe" | sha256sum -c -
+          ls -l SalesFlo-Setup-4.3.2.exe latest.yml
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view v4.3.2 >/dev/null 2>&1; then
+            gh release upload v4.3.2 SalesFlo-Setup-4.3.2.exe latest.yml --clobber
+          else
+            gh release create v4.3.2 SalesFlo-Setup-4.3.2.exe latest.yml --title "SalesFlo v4.3.2" --notes "SalesFlo installer and update feed."
+          fi
